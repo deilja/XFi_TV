@@ -128,3 +128,20 @@ Use a staged adapter architecture:
 
 ## Current limitation
 The present APK scaffold is only a TV UI shell plus a unit-testable readiness guard. It does not establish a TUN interface, forward packets, invoke nfqws2, or bypass DPI.
+
+
+## Packet inspection prototype (2026-11-29)
+
+Added `PacketInspector`, a read-only Kotlin parser intended for deterministic synthetic packet fixtures and later TUN integration tests.
+
+Current coverage:
+- IPv4 base header and source/destination addresses.
+- IPv4 TCP/UDP source and destination ports.
+- IPv4 non-initial fragment detection (transport ports are intentionally not inferred).
+- IPv6 fixed header and TCP/UDP ports when the next-header field directly identifies TCP/UDP.
+- Explicit rejection of IPv6 extension-header chains until a dedicated bounded parser is implemented.
+- Truncated and invalid header detection.
+
+This is not a forwarding engine, packet rewriter, checksum implementation, capture facility or DPI bypass. It does not open sockets or change network traffic. IPv4 options are accounted for through IHL; IPv6 extension headers, jumbograms, reassembly and transport checksum validation remain out of scope. Do not feed untrusted arbitrary traffic into a future forwarding path based only on this initial parser.
+
+JUnit fixtures cover IPv4/UDP, IPv6/TCP, IPv6 extension-header rejection, truncated IPv4 and non-initial IPv4 fragments. Run `testDebugUnitTest` before attempting an APK build.
