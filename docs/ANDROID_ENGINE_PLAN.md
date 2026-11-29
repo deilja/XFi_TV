@@ -16,13 +16,38 @@ Findings from the upstream tree:
 - The upstream project contains an nfq2/Makefile with an android build target and Android-specific compatibility sources under nfq2/andr/.
 - That Android target is not evidence of no-root Android support. The same target still links Linux netfilter queue libraries (-lnetfilter_queue -lnfnetlink -lmnl). NFQUEUE interception requires kernel/netfilter integration and privileges that a regular third-party Android app cannot assume.
 - The upstream architecture is packet-oriented: packet dissection, flow/connection tracking, payload recognition, profile matching, Lua processing and a final pass/modify/drop verdict. A VPNService TUN descriptor is a different packet ingress/egress contract.
-- The repository metadata currently reports no detected GitHub license (license: null). Do not copy or redistribute upstream source/binaries into this repository until the exact license and redistribution terms are verified with the upstream project.
+- License correction (verified 2026-11-29): the upstream repository contains `docs/LICENSE.txt`, which grants the MIT License (copyright bol-van, 2016–2026). Reuse is possible provided the copyright and permission notice are retained. The GitHub repository metadata field may still be null because the license file is not at the repository root; that metadata is not the license text.
 
 References:
 - Upstream repository: https://github.com/bol-van/zapret2
 - Upstream nfq2 Makefile: https://github.com/bol-van/zapret2/blob/master/nfq2/Makefile
 - Android compatibility sources: https://github.com/bol-van/zapret2/tree/master/nfq2/andr
+- License text: https://github.com/bol-van/zapret2/blob/master/docs/LICENSE.txt
 - Traffic processing description: https://github.com/bol-van/zapret2/blob/master/docs/manual.md
+
+## TUN transport feasibility review (2026-11-29)
+
+Reviewed candidate: `Wendor/teapod-stream/core/tun2socks` (MIT; its own `core/tun2socks/LICENSE`). Its Go engine uses gVisor netstack to terminate TCP/UDP flows from a TUN descriptor and forward them to a SOCKS5 endpoint. Its `EngineHook` is a per-flow allow/deny validator, not a raw packet modification hook. This is useful as a transport reference, but it is not a local DPI bypass and requires a SOCKS5 endpoint. A remote SOCKS5 endpoint would violate this project's no-remote-proxy requirement; a local SOCKS5 endpoint still needs a separately implemented direct-connect engine and does not restore NFQUEUE-style packet injection.
+
+Relevant source references:
+- https://github.com/Wendor/teapod-stream/tree/master/core/tun2socks
+- https://github.com/Wendor/teapod-stream/blob/master/core/tun2socks/engine.go
+- https://github.com/Wendor/teapod-stream/blob/master/core/tun2socks/engine_hook.go
+- https://github.com/Wendor/teapod-stream/blob/master/core/tun2socks/LICENSE
+- Android VPN architecture: https://developer.android.com/develop/connectivity/vpn
+
+### Critical no-root limitation
+
+Android `VpnService` gives an app a virtual TUN interface. A userspace TCP/IP stack can terminate flows from that interface and create ordinary outbound sockets, but those sockets are transmitted by Android's kernel TCP/IP stack. This does not provide the same ability as NFQUEUE to inject arbitrary crafted TCP/IP packets onto the physical network. Therefore a direct port of zapret2's TCP desynchronization/fake-packet techniques cannot be assumed to work in a no-root TUN-to-socket design.
+
+A limited no-root product may still implement explicitly scoped socket-level features (for example, controlled QUIC blocking to trigger TCP fallback where supported), but that is not equivalent to zapret2 and cannot promise DPI bypass. A faithful NFQUEUE-style implementation requires a privileged/root-capable environment or a different architecture that provides packet injection. Do not silently switch to a remote proxy to work around this limitation.
+
+### Decision
+
+- Keep the user's current target: Android TV, ARM64, no root, no external VPN/proxy server.
+- Do not integrate a SOCKS-only tun2socks library as if it were the requested DPI engine.
+- Continue with a small, measurable feasibility prototype and protocol tests before implementing VPN routing.
+- If the required service cannot be achieved under these constraints, present the exact trade-off and request an explicit architecture choice rather than shipping a misleading toggle.
 
 ## Architecture decision
 
@@ -57,20 +82,22 @@ Use a staged adapter architecture:
 - [x] Kotlin Android application scaffold.
 - [x] Leanback launcher entry and remote-friendly controls.
 - [x] ARM64 ABI target.
-- [x] CI workflow to produce a debug APK.
-- [ ] Verify CI result and install on a physical Android TV.
+- [x] Local build scripts for Windows and Linux.
+- [ ] Add Gradle Wrapper / verify reproducible local build.
+- [ ] Install on a physical Android TV.
 
-### M1 — safe VPN transport prototype
-- [ ] Add VPN permission flow and explicit start/stop.
-- [ ] Integrate a maintained userspace TUN-to-socket transport after license and compatibility review.
-- [ ] Verify normal browsing with no packet modification.
+### M1 — no-root feasibility prototype
+- [ ] Build a standalone packet/flow test harness for IPv4, IPv6, TCP, UDP, DNS and QUIC.
+- [ ] Prototype a TUN-to-direct-socket path only if its licensing, Android ABI build and no-proxy behavior are verified.
+- [ ] Measure whether any selected socket-level strategy changes the on-wire traffic as intended; do not infer success from API return values.
+- [ ] Keep VPN routes disabled until a complete forwarding and rollback test passes.
 - [ ] Verify no routing loop, DNS leak, IPv6 blackhole or connectivity loss after Stop.
 
 ### M2 — engine compatibility spike
-- [ ] Confirm upstream license with maintainer.
-- [ ] Pin an exact upstream commit.
+- [x] Verify upstream zapret2 MIT license text.
+- [ ] Pin an exact upstream commit and retain required notices.
 - [ ] Build ARM64 native components with Android NDK.
-- [ ] Identify and replace the NFQUEUE-specific backend with a TUN packet adapter.
+- [ ] Prove whether the required packet operations can be represented safely through Android's no-root networking APIs.
 - [ ] Run parser/flow unit tests against captured synthetic packet fixtures.
 
 ### M3 — controlled DPI strategy support
