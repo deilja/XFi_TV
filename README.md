@@ -1,25 +1,53 @@
 # XFi TV
 
-Android TV application scaffold for Android 11+ / ARM64.
+Standalone Android TV application for Android 11+ devices, targeting ARM64.
 
-## Current state
-- TV launcher entry point and remote-friendly UI.
-- ARM64 ABI filter.
-- Android VPN service integration point.
-- GitHub Actions debug APK workflow.
+## Development status
 
-**Not yet implemented:** packet forwarding, nfqws2/zapret2 integration, DPI strategies, service-specific routing and automatic strategy selection. The VPN service intentionally does not create a TUN interface until a tested packet processor is available. This prevents silently breaking the TV's network connection.
+- [x] Kotlin Android application scaffold.
+- [x] Android TV launcher entry and remote-friendly controls.
+- [x] ARM64 ABI filter.
+- [x] Java/Kotlin JVM target aligned to 17.
+- [x] Local build scripts for Windows and Linux.
+- [x] Android TUN / zapret2 integration plan.
+- [ ] VPNService permission and lifecycle.
+- [ ] Userspace TUN packet transport.
+- [ ] TUN-compatible DPI engine adapter.
+- [ ] Protocol-specific strategy profiles and physical-device tests.
 
-## Build
-Requires JDK 17 and Gradle 8.9:
-```bash
-gradle assembleDebug
+**Important:** this repository does not yet contain a working DPI bypass. The VPN service is intentionally a placeholder and does not create a TUN interface or alter traffic.
+
+## Build locally
+
+GitHub Actions is not used by this project.
+
+Recommended: open the project in Android Studio, install Android SDK Platform 35 and build using **Build → Build APK(s)**.
+
+Command-line build requirements:
+- JDK 17
+- Android SDK Platform 35 and Build Tools
+- Gradle 8.9, or a Gradle Wrapper
+
+Set `ANDROID_SDK_ROOT`, then run:
+
+Windows PowerShell:
+```powershell
+.\build-local.ps1
 ```
-APK: `app/build/outputs/apk/debug/app-debug.apk`
 
-## Next engineering tasks
-1. Select and pin the exact zapret2/zapret-next upstream revision and verify its license.
-2. Port/build a compatible Android ARM64 packet engine (NFQUEUE cannot be assumed available without root).
-3. Implement TUN packet forwarding, DNS handling, IPv4/IPv6 and UDP/QUIC.
-4. Add per-app routing and tested DPI profiles.
-5. Test on physical Android TV hardware before enabling service controls.
+Linux:
+```bash
+chmod +x ./build-local.sh
+./build-local.sh
+```
+
+Debug APK:
+`app/build/outputs/apk/debug/app-debug.apk`
+
+More details: [docs/LOCAL_BUILD.md](docs/LOCAL_BUILD.md).
+
+## Architecture
+
+See [docs/ANDROID_ENGINE_PLAN.md](docs/ANDROID_ENGINE_PLAN.md) for the non-root Android design and implementation milestones.
+
+NFQUEUE cannot be assumed available to an ordinary Android application. The intended no-root design requires a VPNService/TUN packet path and a compatible userspace packet engine. A TUN interface alone is not a DPI engine or a complete TCP/IP transport.
