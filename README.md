@@ -32,7 +32,7 @@ Recommended: open the project in Android Studio, install Android SDK Platform 35
 Command-line build requirements:
 - JDK 17
 - Android SDK Platform 35 and Build Tools
-- Gradle 8.9, or a Gradle Wrapper
+- Gradle 8.9 (the Windows script downloads it locally when absent)
 
 Set `ANDROID_SDK_ROOT`, then run:
 
@@ -56,4 +56,4 @@ More details: [docs/LOCAL_BUILD.md](docs/LOCAL_BUILD.md).
 
 See [docs/ANDROID_ENGINE_PLAN.md](docs/ANDROID_ENGINE_PLAN.md) for the non-root Android design and implementation milestones.
 
-NFQUEUE cannot be assumed available to an ordinary Android application. The intended no-root design requires a VPNService/TUN packet path and a compatible userspace packet engine. A TUN interface alone is not a DPI engine or a complete TCP/IP transport.
+NFQUEUE cannot be assumed available to an ordinary Android application. A TUN-to-socket transport is not equivalent to NFQUEUE packet injection and does not by itself implement zapret2 desynchronization. See the feasibility analysis in `docs/ANDROID_ENGINE_PLAN.md`.
