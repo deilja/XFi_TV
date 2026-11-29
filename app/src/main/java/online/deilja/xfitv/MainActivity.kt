@@ -61,7 +61,7 @@ class MainActivity : Activity() {
         val spacer = View(this)
         header.addView(spacer, LinearLayout.LayoutParams(0, 1, 1f))
         header.addView(TextView(this).apply {
-            text = "ANDROID TV  •  ARM64"
+            text = "ТЕЛЕВИЗОР  •  64 БИТА"
             textSize = 12f
             setTextColor(muted)
         })
@@ -94,7 +94,7 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
         root.addView(TextView(this).apply {
-            text = "XFi TV  •  Локальная обработка трафика  •  Без Root"
+            text = "XFi TV  •  Локальная обработка трафика  •  Без прав суперпользователя"
             textSize = 11f
             setTextColor(Color.rgb(105, 121, 148))
             gravity = Gravity.CENTER
@@ -127,7 +127,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(24), 0, dp(6))
         })
         hero.addView(label(
-            "Подключение TUN-транспорта и совместимого DPI-движка с проверкой реальной передачи пакетов.",
+            "Подключение сетевого туннеля и совместимого модуля обхода DPI с проверкой реальной передачи данных.",
             14f, muted, false
         ))
         val heroParams = LinearLayout.LayoutParams(0, dp(300), 1.25f)
@@ -161,8 +161,8 @@ class MainActivity : Activity() {
     private fun showDiagnostics() {
         basePage("Диагностика", "Состояние компонентов XFi TV")
         addInfoCard("Интерфейс", "Готов", "Экран и управление пультом доступны.", accent)
-        addInfoCard("VPNService / TUN", "Не реализовано", "Туннель пока не создаётся. Трафик устройства не перехватывается.", warning)
-        addInfoCard("DPI-движок", "Не подключён", "Адаптер для Android userspace/TUN ещё предстоит разработать.", warning)
+        addInfoCard("Сетевой туннель (VPN / TUN)", "Не реализовано", "Туннель пока не создаётся. Трафик устройства не перехватывается.", warning)
+        addInfoCard("DPI-движок", "Не подключён", "Модуль обработки пакетов непосредственно на устройстве ещё предстоит разработать.", warning)
         addInfoCard("Проверка обхода", "Недоступна", "Результат нельзя достоверно проверить до интеграции движка и транспортного слоя.", muted)
         addBackButton()
     }
@@ -170,7 +170,7 @@ class MainActivity : Activity() {
     private fun showProfiles() {
         basePage("Профили работы", "Профили будут доступны после интеграции сетевого движка")
         addInfoCard("Автоматический", "В разработке", "Автоматический подбор стратегии по результатам диагностики.", muted)
-        addInfoCard("YouTube и видеосервисы", "В разработке", "Отдельный профиль для видеотрафика и QUIC/UDP.", muted)
+        addInfoCard("YouTube и видеосервисы", "В разработке", "Отдельный режим для видеотрафика, включая современные протоколы передачи данных.", muted)
         addInfoCard("Мессенджеры", "В разработке", "Профиль для Telegram, Discord и других поддерживаемых приложений.", muted)
         addBackButton()
     }
@@ -179,13 +179,13 @@ class MainActivity : Activity() {
         basePage("Настройки", "Параметры интерфейса и будущего сетевого модуля")
         addInfoCard("Запуск вместе с ТВ", "Пока недоступно", "Автозапуск будет добавлен после завершения фонового сервиса.", muted)
         addInfoCard("Уведомления", "Пока недоступно", "Системное уведомление будет показывать фактическое состояние сервиса.", muted)
-        addInfoCard("Защита соединения", "Обязательная проверка", "Перед запуском TUN приложение должно убедиться, что транспорт готов, иначе интернет может пропасть.", warning)
+        addInfoCard("Защита соединения", "Обязательная проверка", "Перед запуском сетевого туннеля приложение должно проверить готовность всех компонентов, иначе доступ к интернету может пропасть.", warning)
         addBackButton()
     }
 
     private fun showAbout() {
         basePage("О проекте", "Самостоятельное приложение для Android TV")
-        addInfoCard("XFi TV", "Версия 1.0.0", "Android 11+ • ARM64 • без Root", accent)
+        addInfoCard("XFi TV", "Версия 1.0.0", "Android 11 и новее • 64-битные устройства • без прав суперпользователя", accent)
         addInfoCard("Назначение", "Локальный сетевой помощник", "Цель проекта — исследовать и реализовать обработку DPI на устройстве без VPN-сервера.", muted)
         addInfoCard("Статус разработки", "Прототип интерфейса", "Рабочий обход DPI пока не реализован. Не используйте приложение как готовое средство обхода блокировок.", warning)
         addBackButton()
