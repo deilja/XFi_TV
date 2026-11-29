@@ -28,11 +28,11 @@ $env:ANDROID_HOME = $sdk
 
 if (Test-Path (Join-Path $PSScriptRoot "gradlew.bat")) {
     $GradleCommand = Join-Path $PSScriptRoot "gradlew.bat"
-    & $GradleCommand --no-daemon assembleDebug
+    & $GradleCommand --no-daemon testDebugUnitTest assembleDebug
 } else {
     $systemGradle = Get-Command gradle -ErrorAction SilentlyContinue
     if ($systemGradle) {
-        & $systemGradle.Source --no-daemon assembleDebug
+        & $systemGradle.Source --no-daemon testDebugUnitTest assembleDebug
     } else {
         $gradleBat = Join-Path $GradleHome "bin/gradle.bat"
         if (-not (Test-Path $gradleBat)) {
@@ -48,7 +48,7 @@ if (Test-Path (Join-Path $PSScriptRoot "gradlew.bat")) {
         if (-not (Test-Path $gradleBat)) {
             throw "Не удалось подготовить Gradle $GradleVersion."
         }
-        & $gradleBat --no-daemon assembleDebug
+        & $gradleBat --no-daemon testDebugUnitTest assembleDebug
     }
 }
 
