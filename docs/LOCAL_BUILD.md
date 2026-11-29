@@ -20,7 +20,7 @@ The debug APK is written to:
 Required:
 - JDK 17
 - Android SDK with platform 35 and build tools
-- Gradle 8.9, or a Gradle Wrapper generated for Gradle 8.9
+- Gradle 8.9, or a Gradle Wrapper generated for Gradle 8.9 (the Windows script downloads Gradle 8.9 automatically if no wrapper or system Gradle is found)
 
 Set `ANDROID_SDK_ROOT` to the SDK directory.
 
@@ -37,7 +37,7 @@ chmod +x ./build-local.sh
 ./build-local.sh
 ```
 
-The scripts use `gradlew` / `gradlew.bat` when present, otherwise the installed `gradle` command.
+The Windows script checks for a project wrapper, then a system Gradle installation. If neither exists, it downloads and extracts Gradle 8.9 into `.gradle-bootstrap` inside the project. This cache is ignored by Git. Android SDK Platform 35 and JDK 17+ must already be installed.
 
 ## Current limitation
 
