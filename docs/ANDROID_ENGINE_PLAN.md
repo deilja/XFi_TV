@@ -145,3 +145,12 @@ Current coverage:
 This is not a forwarding engine, packet rewriter, checksum implementation, capture facility or DPI bypass. It does not open sockets or change network traffic. IPv4 options are accounted for through IHL; IPv6 extension headers, jumbograms, reassembly and transport checksum validation remain out of scope. Do not feed untrusted arbitrary traffic into a future forwarding path based only on this initial parser.
 
 JUnit fixtures cover IPv4/UDP, IPv6/TCP, IPv6 extension-header rejection, truncated IPv4 and non-initial IPv4 fragments. Run `testDebugUnitTest` before attempting an APK build.
+
+
+## Bounded IPv6 and transport inspection (2026-11-29)
+
+The read-only parser now walks IPv6 Hop-by-Hop Options, Routing, Destination Options, Fragment and Authentication headers. Traversal is bounded to eight headers and 256 extension bytes. Invalid/truncated lengths are rejected; non-initial fragments never expose transport ports. ESP and No Next Header are treated as opaque/non-transport payloads. Mobility and selected experimental extension types remain unsupported.
+
+TCP parsing reports sequence number, acknowledgment number and flag bits, and validates the data offset. UDP parsing validates and reports its length. This remains metadata-only: no fragment reassembly, checksum validation, TCP option interpretation, DNS/QUIC decoding, packet rewriting or traffic forwarding. IPv6 jumbograms are unsupported.
+
+Synthetic JUnit fixtures now cover IPv6 Hop-by-Hop to TCP, non-initial IPv6 fragments, malformed extension lengths, TCP metadata and invalid TCP data offset. Tests are authored but have not been executed in a real Android/Gradle environment.
