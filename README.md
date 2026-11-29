@@ -1,59 +1,82 @@
 # XFi TV
 
-Standalone Android TV application for Android 11+ devices, targeting ARM64.
+**XFi TV** — отдельное приложение для Android TV на русском языке. Проект предназначен для телевизоров и ТВ-приставок с Android 11 и новее, архитектура процессора — ARM64.
 
-## Development status
+Цель проекта — исследовать и реализовать локальную обработку сетевого трафика на самом устройстве без Root и без отправки пользовательского трафика на внешний VPN- или прокси-сервер.
 
-- [x] Kotlin Android application scaffold.
-- [x] Android TV launcher entry and remote-friendly controls.
-- [x] Multi-screen TV dashboard with DPAD focus states, diagnostics, profiles, settings, and project information.
-- [x] Live diagnostics for Android version, device ABI, and existing VPN permission state.
-- [x] ARM64 ABI filter.
-- [x] Java/Kotlin JVM target aligned to 17.
-- [x] Local build scripts for Windows and Linux.
-- [x] Android TUN / zapret2 integration plan.
-- [ ] VPNService permission and lifecycle.
+> **Текущий статус:** приложение находится в разработке. Сейчас реализованы интерфейс Android TV, диагностика устройства и экспериментальный анализатор сетевых пакетов. Рабочий обход блокировок, полноценный сетевой транспорт и готовый APK пока не подтверждены.
 
-## TV interface
+## Возможности интерфейса
 
-The current interface includes a home dashboard, component status, diagnostics, planned profiles, settings, and project information. Diagnostics read the Android version, supported ABI and VPN permission state directly from the device; they do not start a VPN session or modify network traffic. Navigation is designed for a TV remote (DPAD/Back). Status labels intentionally distinguish implemented UI from network components that are not yet available. No start/bypass control is shown until a complete packet path exists.
-- [ ] Userspace TUN packet transport.
-- [ ] TUN-compatible DPI engine adapter.
-- [ ] Protocol-specific strategy profiles and physical-device tests.
+- Русскоязычный интерфейс, рассчитанный на управление пультом телевизора.
+- Навигация с помощью кнопок направления, OK и Назад (DPAD/Back).
+- Главный экран, диагностика, профили, настройки и сведения о проекте.
+- Отображение версии Android, архитектуры устройства и состояния разрешения VPN.
+- Разделение готовых функций и компонентов, которые ещё находятся в разработке.
 
-**Important:** this repository does not yet contain a working DPI bypass. The VPN service is intentionally a placeholder and does not create a TUN interface or alter traffic.
+## Техническая основа
 
-## Build locally
+- Android 11 и новее.
+- ARM64 (arm64-v8a).
+- Kotlin и Android SDK.
+- Минимальные системные привилегии: проект рассчитан на работу без Root.
+- Локальная обработка на устройстве; внешний VPN-/прокси-сервер не является частью целевой архитектуры.
 
-GitHub Actions is not used by this project.
+### Важные ограничения
 
-Recommended: open the project in Android Studio, install Android SDK Platform 35 and build using **Build → Build APK(s)**.
+Android VPNService предоставляет приложению виртуальный интерфейс TUN, но сам по себе не пересылает пакеты и не является DPI-движком. Перенос пакетов из TUN в обычные сокеты не равнозначен NFQUEUE и не предоставляет автоматически возможности внедрять произвольные TCP/IP-пакеты в физический сетевой интерфейс.
 
-Command-line build requirements:
-- JDK 17
-- Android SDK Platform 35 and Build Tools
-- Gradle 8.9 (the Windows script downloads it locally when absent)
+Поэтому совместимость отдельных механизмов zapret2 с Android без Root нельзя считать доказанной. В проекте не заявляется универсальный обход DPI. Сетевой режим не должен включаться, пока не будут реализованы и проверены транспорт, обработка ошибок и безопасное восстановление обычного подключения.
 
-Set `ANDROID_SDK_ROOT`, then run:
+## Состояние разработки
 
-Windows PowerShell:
+- [x] Базовый проект Android на Kotlin.
+- [x] Запуск приложения через Android TV Launcher.
+- [x] Интерфейс для управления телевизионным пультом.
+- [x] Главный экран, диагностика, профили, настройки и информация о проекте.
+- [x] Диагностика версии Android, ABI и разрешения VPN.
+- [x] Целевая архитектура ARM64.
+- [x] Единая версия JVM 17 для Java и Kotlin.
+- [x] Локальные сценарии сборки для Windows и Linux.
+- [x] Технический план интеграции Android TUN и исследование совместимости zapret2.
+- [x] Защитная модель готовности сетевого движка и автомата состояний.
+- [x] Начальный анализатор IPv4/IPv6 и TCP/UDP.
+- [x] Ограниченный разбор IPv6 заголовков расширения, фрагментов и метаданных TCP/UDP.
+- [ ] Запуск и проверка модульных тестов в реальной среде Gradle.
+- [ ] Реализация VPNService и безопасного жизненного цикла TUN.
+- [ ] Полноценная пересылка пакетов через локальный транспорт.
+- [ ] Проверка стратегий обработки трафика на реальном Android TV.
+- [ ] Сборка и установка APK на физическое устройство.
+
+## Сборка на Windows
+
+GitHub Actions в проекте не используется. APK собирается локально на компьютере разработчика.
+
+Необходимое программное обеспечение:
+
+- JDK 17 или новее.
+- Android SDK Platform 35 и Android Build Tools.
+- Gradle 8.9. Сценарий Windows может скачать Gradle в локальную папку проекта, если он не установлен.
+
+Укажите переменную среды `ANDROID_SDK_ROOT`, откройте PowerShell в папке проекта и выполните:
+
 ```powershell
 .\build-local.ps1
 ```
 
-Linux:
-```bash
-chmod +x ./build-local.sh
-./build-local.sh
+Сценарий сначала запускает модульные тесты, затем собирает отладочный APK. Если сборка завершится успешно, файл будет находиться здесь:
+
+```
+app\build\outputs\apk\debug\app-debug.apk
 ```
 
-Debug APK:
-`app/build/outputs/apk/debug/app-debug.apk`
+Подробная инструкция: [docs/LOCAL_BUILD.md](docs/LOCAL_BUILD.md).
 
-More details: [docs/LOCAL_BUILD.md](docs/LOCAL_BUILD.md).
+## Документация
 
-## Architecture
+- [План сетевого движка и ограничения Android](docs/ANDROID_ENGINE_PLAN.md)
+- [Локальная сборка приложения](docs/LOCAL_BUILD.md)
 
-See [docs/ANDROID_ENGINE_PLAN.md](docs/ANDROID_ENGINE_PLAN.md) for the non-root Android design and implementation milestones.
+## Принцип разработки
 
-NFQUEUE cannot be assumed available to an ordinary Android application. A TUN-to-socket transport is not equivalent to NFQUEUE packet injection and does not by itself implement zapret2 desynchronization. See the feasibility analysis in `docs/ANDROID_ENGINE_PLAN.md`.
+Безопасность подключения важнее формального переключателя «Обход включён». Пока полный сетевой тракт не реализован и не проверен, приложение не должно создавать VPN-туннель, который может лишить телевизор доступа к интернету.
