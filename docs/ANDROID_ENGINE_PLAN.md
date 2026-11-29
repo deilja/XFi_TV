@@ -1,6 +1,6 @@
 # XFi TV — Android engine integration plan
 
-Status: engineering investigation, not an operational DPI bypass.
+Status: engineering investigation and safety-gate implementation; not an operational DPI bypass.
 
 ## Target
 - Android TV 11+, non-root, ARM64.
@@ -49,6 +49,16 @@ A limited no-root product may still implement explicitly scoped socket-level fea
 - Continue with a small, measurable feasibility prototype and protocol tests before implementing VPN routing.
 - If the required service cannot be achieved under these constraints, present the exact trade-off and request an explicit architecture choice rather than shipping a misleading toggle.
 
+## Implemented safety gate
+
+Added a platform-independent readiness model and lifecycle state machine:
+- The app can enter `RUNNING` only from `PREPARING`.
+- All five checks must pass: VPN consent, established TUN, healthy direct transport, validated strategy and a tested rollback path.
+- Missing checks return explicit Russian diagnostic messages.
+- Invalid state transitions are rejected without changing state.
+- JUnit tests cover incomplete readiness, full readiness, direct-start rejection, stop/reset and error recovery.
+- This is a safety/control layer only. It does not create TUN, forward packets, or change network traffic.
+
 ## Architecture decision
 
 Do not try to run the Linux NFQUEUE backend from an ordinary Android app.
@@ -72,7 +82,7 @@ Use a staged adapter architecture:
    - Keep strategy/profile data separate from executable code.
    - Validate every profile before activation; retain a known-good built-in profile and rollback.
 5. Application state
-   - UI reports only verified states: Idle, PermissionRequired, Starting, Running, Stopping, Error.
+   - Use the tested lifecycle guard: Idle, Preparing, Running, Stopping, Error.
    - Running is allowed only after TUN, transport and engine all report healthy.
    - Fail open safely: stop VPN and restore ordinary connectivity on unrecoverable engine failure.
 
@@ -83,10 +93,13 @@ Use a staged adapter architecture:
 - [x] Leanback launcher entry and remote-friendly controls.
 - [x] ARM64 ABI target.
 - [x] Local build scripts for Windows and Linux.
+- [x] Android 11+ minimum SDK enforced.
 - [ ] Add Gradle Wrapper / verify reproducible local build.
 - [ ] Install on a physical Android TV.
 
 ### M1 — no-root feasibility prototype
+- [x] Implement platform-independent readiness/lifecycle guard and unit tests.
+- [ ] Run JUnit tests and verify reproducible Gradle build on Windows.
 - [ ] Build a standalone packet/flow test harness for IPv4, IPv6, TCP, UDP, DNS and QUIC.
 - [ ] Prototype a TUN-to-direct-socket path only if its licensing, Android ABI build and no-proxy behavior are verified.
 - [ ] Measure whether any selected socket-level strategy changes the on-wire traffic as intended; do not infer success from API return values.
@@ -114,4 +127,4 @@ Use a staged adapter architecture:
 - No disabling TLS verification or weakening Android network security.
 
 ## Current limitation
-The present APK scaffold is only a TV UI shell. It does not establish a TUN interface, forward packets, invoke nfqws2, or bypass DPI.
+The present APK scaffold is only a TV UI shell plus a unit-testable readiness guard. It does not establish a TUN interface, forward packets, invoke nfqws2, or bypass DPI.
