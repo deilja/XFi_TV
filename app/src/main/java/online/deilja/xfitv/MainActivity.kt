@@ -217,7 +217,7 @@ class MainActivity : Activity() {
         root.post { back.requestFocus() }
     }
 
-    private fun actionCard(number: String, title: String, description: String, action: () -> Unit): TextView {
+    private fun actionCard(number: String, title: String, description: String, action: () -> Unit): LinearLayout {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(12), dp(18), dp(12))
@@ -257,7 +257,7 @@ class MainActivity : Activity() {
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(78))
         lp.setMargins(0, 0, 0, dp(9))
         card.layoutParams = lp
-        return card as TextView
+        return card
     }
 
     private fun panel(): LinearLayout = LinearLayout(this).apply {
