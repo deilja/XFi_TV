@@ -6,11 +6,16 @@ Standalone Android TV application for Android 11+ devices, targeting ARM64.
 
 - [x] Kotlin Android application scaffold.
 - [x] Android TV launcher entry and remote-friendly controls.
+- [x] Multi-screen TV dashboard with DPAD focus states, diagnostics, profiles, settings, and project information.
 - [x] ARM64 ABI filter.
 - [x] Java/Kotlin JVM target aligned to 17.
 - [x] Local build scripts for Windows and Linux.
 - [x] Android TUN / zapret2 integration plan.
 - [ ] VPNService permission and lifecycle.
+
+## TV interface
+
+The current interface includes a home dashboard, component status, diagnostics, planned profiles, settings, and project information. Navigation is designed for a TV remote (DPAD/Back). Status labels intentionally distinguish implemented UI from network components that are not yet available. No start/bypass control is shown until a complete packet path exists.
 - [ ] Userspace TUN packet transport.
 - [ ] TUN-compatible DPI engine adapter.
 - [ ] Protocol-specific strategy profiles and physical-device tests.
