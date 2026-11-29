@@ -3,6 +3,8 @@ package online.deilja.xfitv
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
+import android.net.VpnService
+import android.os.Build
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -161,6 +163,30 @@ class MainActivity : Activity() {
     private fun showDiagnostics() {
         basePage("Диагностика", "Состояние компонентов XFi TV")
         addInfoCard("Интерфейс", "Готов", "Экран и управление пультом доступны.", accent)
+
+        val androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
+        addInfoCard("Версия Android", androidVersion, "Версия системы, обнаруженная на этом телевизоре.", accent)
+
+        val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "Не определена"
+        val arm64Ready = Build.SUPPORTED_ABIS.contains("arm64-v8a")
+        addInfoCard(
+            "Архитектура устройства",
+            if (arm64Ready) "ARM64 поддерживается" else "ARM64 не обнаружена",
+            "Основная архитектура: $abi. Сборка проекта рассчитана на arm64-v8a.",
+            if (arm64Ready) accent else warning
+        )
+
+        val vpnPermissionRequired = VpnService.prepare(this) != null
+        addInfoCard(
+            "Разрешение VPN",
+            if (vpnPermissionRequired) "Не выдано" else "Уже выдано",
+            if (vpnPermissionRequired)
+                "Системное разрешение ещё не предоставлено. Запрос пока не запускается: сетевой тракт не готов."
+            else
+                "Разрешение ранее предоставлено. Само по себе оно не означает, что туннель запущен.",
+            if (vpnPermissionRequired) warning else accent
+        )
+
         addInfoCard("Сетевой туннель (VPN / TUN)", "Не реализовано", "Туннель пока не создаётся. Трафик устройства не перехватывается.", warning)
         addInfoCard("DPI-движок", "Не подключён", "Модуль обработки пакетов непосредственно на устройстве ещё предстоит разработать.", warning)
         addInfoCard("Проверка обхода", "Недоступна", "Результат нельзя достоверно проверить до интеграции движка и транспортного слоя.", muted)
